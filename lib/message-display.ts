@@ -22,3 +22,11 @@ export function messageDisplay(message: Pick<Message, "text" | "transcription" |
       : undefined,
   };
 }
+
+/** "image" is shown inline; "file" (document, video) gets a download link. Provider type names vary, so match loosely. */
+export function mediaKind(type?: string): "image" | "file" | null {
+  const value = type?.toLowerCase() ?? "";
+  if (value.includes("image") || value.includes("sticker")) return "image";
+  if (value.includes("document") || value.includes("video")) return "file";
+  return null;
+}

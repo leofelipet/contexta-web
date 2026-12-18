@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LoaderCircle, Search, X } from "lucide-react";
+import { Download, LoaderCircle, Search, X } from "lucide-react";
 import { formatDate } from "@/lib/format";
-import { messageDisplay } from "@/lib/message-display";
+import { mediaKind, messageDisplay } from "@/lib/message-display";
 import type { Message } from "@/lib/types";
 
 type MessagePayload = Message[] | { data: Message[]; next_cursor?: string | null };
@@ -148,11 +148,15 @@ export function MessageThread({ conversationId, initialMessages, initialCursor, 
       {messages.map((message) => {
         const outbound = message.direction === "outbound";
         const display = messageDisplay(message);
+        const kind = mediaKind(message.type);
+        const mediaUrl = `/api/messages/${encodeURIComponent(message.id)}/media`;
         const senderLabel = isGroup && !outbound && message.sender?.trim() ? message.sender.trim() : null;
         return <div key={message.id} id={`msg-${message.id}`} className={`max-w-[92%] overflow-hidden rounded-2xl px-3.5 py-2.5 shadow-sm sm:max-w-[88%] md:max-w-[72%] ${outbound ? "ml-auto rounded-br-md bg-[#d9fdd3]" : "mr-auto rounded-bl-md bg-white"} ${message.id === highlightId ? "ring-2 ring-amber-400" : ""}`}>
           {senderLabel && <p className="mb-0.5 text-[11px] font-semibold text-brand">{senderLabel}</p>}
           {display.audioLabel && <p className="mb-1 text-[11px] font-semibold text-brand">{display.audioLabel}</p>}
-          <p className="whitespace-pre-wrap break-words text-sm leading-5">{display.text}</p>
+          {kind === "image" && <a href={mediaUrl} target="_blank" rel="noreferrer" className="focus-ring mb-1 block overflow-hidden rounded-lg"><img src={mediaUrl} alt={message.text?.trim() || "Imagem"} loading="lazy" className="max-h-64 w-full bg-slate-100 object-cover" /></a>}
+          {kind === "file" && <a href={mediaUrl} download className="focus-ring mb-1 flex items-center gap-2 rounded-lg bg-black/5 px-3 py-2 text-sm font-semibold hover:bg-black/10"><Download size={16} className="shrink-0" />Baixar {message.type?.toLowerCase().includes("video") ? "vídeo" : "documento"}</a>}
+          {(!kind || message.text?.trim()) && <p className="whitespace-pre-wrap break-words text-sm leading-5">{display.text}</p>}
           <div className="mt-1 flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[10px] text-muted"><time>{formatDate(message.timestamp)}</time>{outbound && message.status && <span>· {message.status}</span>}</div>
         </div>;
       })}

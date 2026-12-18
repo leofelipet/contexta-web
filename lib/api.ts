@@ -58,6 +58,15 @@ export async function backendFetch<T>(path: string, options: {
   return response.json() as Promise<T>;
 }
 
+/** Raw backend response for binary endpoints (files); the caller checks `ok` and streams the body. */
+export async function apiFetchRaw(path: string): Promise<Response> {
+  await requireSession();
+  const base = process.env.CONTEXTA_API_URL;
+  const token = process.env.CONTEXTA_API_TOKEN;
+  if (!base || !token) throw new Error("Configuração do backend ausente");
+  return fetch(buildApiUrl(base, path), { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+}
+
 export function itemsFrom<T>(payload: T[] | { data: T[] }) {
   return Array.isArray(payload) ? payload : payload.data;
 }

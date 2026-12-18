@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { messageDisplay } from "./message-display";
+import { mediaKind, messageDisplay } from "./message-display";
 
 describe("messageDisplay", () => {
   it("displays regular message text and a type fallback", () => {
@@ -26,5 +26,15 @@ describe("messageDisplay", () => {
 
   it("uses the audio fallback without transcription data", () => {
     expect(messageDisplay({ type: "audio" })).toEqual({ isAudio: true, text: "[Áudio]", audioLabel: "Áudio" });
+  });
+});
+
+describe("mediaKind", () => {
+  it.each([
+    ["image", "image"], ["ImageMessage", "image"], ["sticker", "image"],
+    ["document", "file"], ["DocumentMessage", "file"], ["video", "file"],
+    ["text", null], ["audio", null], [undefined, null],
+  ])("classifies %s", (type, kind) => {
+    expect(mediaKind(type)).toBe(kind);
   });
 });
